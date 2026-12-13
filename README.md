@@ -4,7 +4,7 @@ Mesa Expo'nun sesli kişisel ve iş asistanı. Tarayıcıda ve telefonda (ana ek
 
 ## Şu an neler var (Aşama 1 iskeleti)
 - Sesli konuşma (Türkçe konuşma tanıma) ve sesli yanıt
-- Claude (claude-opus-5-5) beyni, Mesa Expo kişiliği
+- Ücretsiz yapay zekâ beyni: Google Gemini (varsayılan), Groq veya bilgisayarda çevrimdışı Ollama. Claude isteğe bağlı.
 - İnternette arama (güncel haber, hava, fuar bilgisi)
 - Fuar teklifi hesaplama aracı (boş alan / hazır stand, köşe farkı, kayıt, sigorta, KDV)
 - HUD ana ekran: saat, hava durumu, son dakika haberleri, durum çemberi
@@ -13,11 +13,14 @@ Mesa Expo'nun sesli kişisel ve iş asistanı. Tarayıcıda ve telefonda (ana ek
 - Kameraya kitap, kartvizit veya belge gösterip okutma
 - Şifre koruması
 
-## Çalıştırma
-1. Node.js LTS kurun.
-2. `npm install`
-3. `.env.example` dosyasını `.env.local` olarak kopyalayın, API anahtarı ve şifre girin.
-4. `npm run dev` ve tarayıcıda http://localhost:3000
+## Ücretsiz kurulum
+1. https://aistudio.google.com/apikey adresinden Google hesabınızla ücretsiz bir Gemini anahtarı alın (kart gerekmez).
+2. Bilgisayarınıza Node.js LTS kurun (https://nodejs.org).
+3. Bu klasörde `npm install` çalıştırın.
+4. `.env.example` dosyasını `.env.local` olarak kopyalayın; `GEMINI_API_KEY` ve `JARVIS_PASSWORD` değerlerini girin.
+5. `npm run dev` ve tarayıcıda http://localhost:3000
+
+Tamamen çevrimdışı kullanım için: https://ollama.com kurun, `ollama pull qwen3:8b` çalıştırın ve `.env.local` içinde `AI_PROVIDER=ollama` yapın.
 
 ## Yeni yetenek eklemek
 `lib/tools/` altına bir araç dosyası yazın ve `lib/tools/index.ts` listesine ekleyin.

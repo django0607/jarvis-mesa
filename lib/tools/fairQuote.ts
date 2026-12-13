@@ -5,13 +5,13 @@ const schema = z
   .object({
     m2: z.number().positive(),
     currency: z.string().min(1),
-    space_only_price_per_m2: z.number().nonnegative().nullable(),
-    shell_scheme_price_per_m2: z.number().nonnegative().nullable(),
-    corner_surcharge_percent: z.number().nonnegative().nullable(),
-    corner_surcharge_fixed: z.number().nonnegative().nullable(),
-    registration_fee: z.number().nonnegative().nullable(),
-    insurance: z.number().nonnegative().nullable(),
-    vat_percent: z.number().nonnegative().nullable(),
+    space_only_price_per_m2: z.number().nonnegative().nullish(),
+    shell_scheme_price_per_m2: z.number().nonnegative().nullish(),
+    corner_surcharge_percent: z.number().nonnegative().nullish(),
+    corner_surcharge_fixed: z.number().nonnegative().nullish(),
+    registration_fee: z.number().nonnegative().nullish(),
+    insurance: z.number().nonnegative().nullish(),
+    vat_percent: z.number().nonnegative().nullish(),
   })
   .strict();
 
@@ -32,8 +32,8 @@ function option(label: string, pricePerM2: number, i: Input) {
   if (i.corner_surcharge_fixed) corner += i.corner_surcharge_fixed;
   if (corner) lines.push(["Köşe/cephe farkı", corner]);
 
-  lines.push(["Kayıt ücreti", i.registration_fee]);
-  lines.push(["Sigorta", i.insurance]);
+  lines.push(["Kayıt ücreti", i.registration_fee ?? null]);
+  lines.push(["Sigorta", i.insurance ?? null]);
 
   const subtotal = round2(area + corner + (i.registration_fee ?? 0) + (i.insurance ?? 0));
   lines.push(["Ara toplam", subtotal]);
