@@ -19,7 +19,7 @@ Mesa Expo'nun sesli kişisel ve iş asistanı. Tarayıcıda ve telefonda (ana ek
 2. Bilgisayarınıza Node.js LTS kurun (https://nodejs.org).
 3. Bu klasörde `npm install` çalıştırın.
 4. `.env.example` dosyasını `.env.local` olarak kopyalayın; `GEMINI_API_KEY` ve `JARVIS_PASSWORD` değerlerini girin.
-5. `npm run dev` ve tarayıcıda http://localhost:3000
+5. **Jarvis-Baslat.bat** dosyasına çift tıklayın (hızlı mod). Geliştirme için `npm run dev`.
 
 Tamamen çevrimdışı kullanım için: https://ollama.com kurun, `ollama pull qwen3:8b` çalıştırın ve `.env.local` içinde `AI_PROVIDER=ollama` yapın.
 

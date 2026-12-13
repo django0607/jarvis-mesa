@@ -26,16 +26,20 @@ function getRecognition(): Recognition | null {
   return r;
 }
 
-function speak(text: string, onStart: () => void, onEnd: () => void) {
+/** Cümle cümle sesli okuma kuyruğu: cevap gelmeye devam ederken ilk cümle okunmaya başlar. */
+function speakQueued(text: string, onStart: () => void, onEnd: () => void) {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const clean = text.replace(/[*#_`>|-]+/g, " ").replace(/\s+/g, " ");
+  const clean = text.replace(/[*#_`>|]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) return;
   const u = new SpeechSynthesisUtterance(clean);
   u.lang = "tr-TR";
+  u.rate = 1.08;
   const voice = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("tr"));
   if (voice) u.voice = voice;
   u.onstart = onStart;
-  u.onend = onEnd;
+  u.onend = () => {
+    if (!window.speechSynthesis.pending && !window.speechSynthesis.speaking) onEnd();
+  };
   u.onerror = onEnd;
   window.speechSynthesis.speak(u);
 }
@@ -81,21 +85,63 @@ export default function Home() {
       setInput("");
       setError(null);
       setBusy(true);
+      window.speechSynthesis?.cancel();
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "content-type": "application/json", "x-jarvis-password": password ?? "" },
           body: JSON.stringify({ history: next.slice(-30).map((x, i, a) => (i === a.length - 1 ? x : { role: x.role, text: x.text })) }),
         });
-        const data = await res.json();
-        if (res.status === 401) {
-          localStorage.removeItem("jarvis-password");
-          setPassword("");
+        if (!res.ok) {
+          if (res.status === 401) {
+            localStorage.removeItem("jarvis-password");
+            setPassword("");
+          }
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error ?? "Bir hata oluştu.");
         }
-        if (!res.ok) throw new Error(data.error ?? "Bir hata oluştu.");
-        setTurns([...next, { role: "assistant", text: data.reply }]);
-        const nav = (data.actions as { type: string; to: string }[] | undefined)?.find((a) => a.type === "navigate");
-        if (voiceOut) speak(data.reply, () => setSpeaking(true), () => setSpeaking(false));
+
+        // Akışı oku: metni ekrana yaz, tamamlanan her cümleyi hemen seslendir.
+        const reader = res.body!.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        let reply = "";
+        let spokenUpTo = 0;
+        let done: { actions?: { type: string; to: string }[] } | null = null;
+        const speakReady = (final: boolean) => {
+          if (!voiceOut) return;
+          const rest = reply.slice(spokenUpTo);
+          const m = final ? rest.length : (rest.match(/^[\s\S]*[.!?…:](\s|$)/)?.[0].length ?? 0);
+          if (m > 0) {
+            speakQueued(rest.slice(0, m), () => setSpeaking(true), () => setSpeaking(false));
+            spokenUpTo += m;
+          }
+        };
+        for (;;) {
+          const { value, done: end } = await reader.read();
+          if (end) break;
+          buf += dec.decode(value, { stream: true });
+          let nl: number;
+          while ((nl = buf.indexOf("\n")) >= 0) {
+            const line = buf.slice(0, nl);
+            buf = buf.slice(nl + 1);
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.t === "delta") {
+              reply += ev.text;
+              setTurns([...next, { role: "assistant", text: reply }]);
+              speakReady(false);
+            } else if (ev.t === "done") {
+              done = ev;
+              if (!reply.trim()) reply = ev.reply;
+            } else if (ev.t === "error") {
+              throw new Error(ev.error);
+            }
+          }
+        }
+        setTurns([...next, { role: "assistant", text: reply }]);
+        speakReady(true);
+        const nav = done?.actions?.find((a) => a.type === "navigate");
         if (nav) setTimeout(() => (window.location.href = nav.to), voiceOut ? 1500 : 300);
       } catch (e) {
         setError((e as Error).message);

@@ -3,6 +3,10 @@ import { chat, ProviderError, type ChatTurn } from "@/lib/ai";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+/**
+ * Cevap NDJSON olarak akış halinde döner, böylece Jarvis ilk cümleyi beklemeden konuşmaya başlar:
+ *  {"t":"delta","text":"..."}  ·  {"t":"done","reply":"...","actions":[...]}  ·  {"t":"error","error":"..."}
+ */
 export async function POST(req: Request) {
   const password = process.env.JARVIS_PASSWORD;
   if (password && req.headers.get("x-jarvis-password") !== password) {
@@ -15,11 +19,20 @@ export async function POST(req: Request) {
     return Response.json({ error: "Mesaj boş." }, { status: 400 });
   }
 
-  try {
-    return Response.json(await chat(history));
-  } catch (e) {
-    if (e instanceof ProviderError) return Response.json({ error: e.message }, { status: e.status });
-    console.error(e);
-    return Response.json({ error: "Beklenmeyen bir hata oluştu." }, { status: 500 });
-  }
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (o: unknown) => controller.enqueue(enc.encode(JSON.stringify(o) + "\n"));
+      try {
+        const r = await chat(history, (text) => send({ t: "delta", text }));
+        send({ t: "done", ...r });
+      } catch (e) {
+        if (!(e instanceof ProviderError)) console.error(e);
+        send({ t: "error", error: e instanceof ProviderError ? e.message : "Beklenmeyen bir hata oluştu." });
+      } finally {
+        controller.close();
+      }
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-cache" } });
 }
