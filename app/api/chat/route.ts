@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM_PROMPT } from "@/lib/systemPrompt";
 import { runTool, toolDefinitions } from "@/lib/tools";
+import type { ClientAction } from "@/lib/tools/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
     return { role: t.role, content: t.text };
   });
 
+  const actions: ClientAction[] = [];
   try {
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
       const response = await client.beta.messages.create({
@@ -66,13 +68,14 @@ export async function POST(req: Request) {
           .map((b) => b.text)
           .join("\n")
           .trim();
-        return Response.json({ reply: reply || "..." });
+        return Response.json({ reply: reply || "...", actions });
       }
 
       const toolResults: Anthropic.Beta.BetaToolResultBlockParam[] = [];
       for (const block of response.content) {
         if (block.type !== "tool_use") continue;
         const result = await runTool(block.name, block.input);
+        if (result.action) actions.push(result.action);
         toolResults.push({
           type: "tool_result",
           tool_use_id: block.id,

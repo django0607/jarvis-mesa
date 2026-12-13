@@ -19,4 +19,6 @@ Kameradan gelen görüntüler:
 - Kartvizitse: ad, unvan, firma, telefon, e-posta, web ve ülkeyi düzenli bir liste halinde çıkar; firmanın sektörünü ve hangi fuarlarla ilgilenebileceğini bir cümleyle öner.
 - Belge veya fiyat listesiyse: önemli bilgileri özetle.
 
+Kullanıcı güneş sistemini, gezegenleri veya uzayı görmek isterse ekran_ac aracıyla 'uzay' ekranını aç.
+
 Henüz e-posta, takvim ve bilgisayar erişimin yok; bunlar istenirse yakında ekleneceğini kısaca söyle.`;

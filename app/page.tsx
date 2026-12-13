@@ -89,7 +89,9 @@ export default function Home() {
         }
         if (!res.ok) throw new Error(data.error ?? "Bir hata oluştu.");
         setTurns([...next, { role: "assistant", text: data.reply }]);
+        const nav = (data.actions as { type: string; to: string }[] | undefined)?.find((a) => a.type === "navigate");
         if (voiceOut) speak(data.reply, () => setSpeaking(true), () => setSpeaking(false));
+        if (nav) setTimeout(() => (window.location.href = nav.to), voiceOut ? 1500 : 300);
       } catch (e) {
         setError((e as Error).message);
       } finally {
@@ -206,6 +208,7 @@ export default function Home() {
           <button className={`chip ${camera ? "on" : ""}`} onClick={() => setCamera(!camera)}>
             ✋ El kontrolü
           </button>
+          <a className="chip" href="/uzay" style={{ textDecoration: "none" }}>🪐 Uzay</a>
           <button className="chip" onClick={() => { setTurns([]); window.speechSynthesis?.cancel(); }}>
             Yeni sohbet
           </button>

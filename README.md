@@ -9,6 +9,8 @@ Mesa Expo'nun sesli kişisel ve iş asistanı. Tarayıcıda ve telefonda (ana ek
 - Fuar teklifi hesaplama aracı (boş alan / hazır stand, köşe farkı, kayıt, sigorta, KDV)
 - HUD ana ekran: saat, hava durumu, son dakika haberleri, durum çemberi
 - Kamerayla el hareketi kontrolü (✋ dinle, ✊ dur, ☝️ imleç, 🤏 tıkla, ✌️ haber, 👋 kaydır) ve parçacık efektleri. Görüntü tarayıcıdan çıkmaz.
+- 3D güneş sistemi gezgini (/uzay): gezegenler bugünkü yaklaşık konumlarında, zaman hızlandırma, gezegen bilgisi. "Jarvis güneş sistemini aç" ile de açılır.
+- Kameraya kitap, kartvizit veya belge gösterip okutma
 - Şifre koruması
 
 ## Çalıştırma
