@@ -52,6 +52,7 @@ export default function Home() {
   const [micSupported, setMicSupported] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [camera, setCamera] = useState(false);
+  const [google, setGoogle] = useState<{ configured: boolean; connected: boolean } | null>(null);
   const recRef = useRef<Recognition | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
 
@@ -60,6 +61,10 @@ export default function Home() {
     setTurns(JSON.parse(localStorage.getItem("jarvis-turns") ?? "[]"));
     setVoiceOut(localStorage.getItem("jarvis-voice") !== "off");
     setMicSupported(!!getRecognition());
+    fetch("/api/google/login?status=1")
+      .then((r) => r.json())
+      .then(setGoogle)
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -209,6 +214,9 @@ export default function Home() {
             ✋ El kontrolü
           </button>
           <a className="chip" href="/uzay" style={{ textDecoration: "none" }}>🪐 Uzay</a>
+          {google?.configured && !google.connected && (
+            <a className="chip on" href="/api/google/login" style={{ textDecoration: "none" }}>✉️ Google'ı bağla</a>
+          )}
           <button className="chip" onClick={() => { setTurns([]); window.speechSynthesis?.cancel(); }}>
             Yeni sohbet
           </button>

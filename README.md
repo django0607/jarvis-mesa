@@ -11,6 +11,7 @@ Mesa Expo'nun sesli kişisel ve iş asistanı. Tarayıcıda ve telefonda (ana ek
 - Kamerayla el hareketi kontrolü (✋ dinle, ✊ dur, ☝️ imleç, 🤏 tıkla, ✌️ haber, 👋 kaydır) ve parçacık efektleri. Görüntü tarayıcıdan çıkmaz.
 - 3D güneş sistemi gezgini (/uzay): gezegenler bugünkü yaklaşık konumlarında, zaman hızlandırma, gezegen bilgisi. "Jarvis güneş sistemini aç" ile de açılır.
 - Kameraya kitap, kartvizit veya belge gösterip okutma
+- Gmail: e-posta arama, okuma, özetleme ve taslak hazırlama. Google Takvim: etkinlikleri listeleme ve ekleme.
 - Şifre koruması
 
 ## Ücretsiz kurulum
@@ -21,6 +22,16 @@ Mesa Expo'nun sesli kişisel ve iş asistanı. Tarayıcıda ve telefonda (ana ek
 5. `npm run dev` ve tarayıcıda http://localhost:3000
 
 Tamamen çevrimdışı kullanım için: https://ollama.com kurun, `ollama pull qwen3:8b` çalıştırın ve `.env.local` içinde `AI_PROVIDER=ollama` yapın.
+
+## Gmail ve Google Takvim bağlama (ücretsiz, bir kez yapılır)
+1. https://console.cloud.google.com adresine Google hesabınızla girin, üstten **Yeni proje** oluşturun (ad: Jarvis).
+2. **API'ler ve Hizmetler > Kitaplık** bölümünden **Gmail API** ve **Google Calendar API**'yi bulup **Etkinleştir**'e basın.
+3. **OAuth izin ekranı**: kullanıcı türü **Harici**, uygulama adı Jarvis, kendi e-postanızı yazın. **Test kullanıcıları** kısmına kendi Gmail adresinizi ekleyin.
+4. **Kimlik bilgileri > Kimlik bilgisi oluştur > OAuth istemci kimliği**: tür **Web uygulaması**, yetkili yönlendirme URI'si `http://localhost:3000/api/google/callback`.
+5. Çıkan **İstemci kimliği** ve **İstemci gizli anahtarı**nı `.env.local` içindeki `GOOGLE_CLIENT_ID` ve `GOOGLE_CLIENT_SECRET` alanlarına yapıştırın, Jarvis'i yeniden başlatın.
+6. Ana ekranda **✉️ Google'ı bağla**'ya basıp izin verin. ("Google bu uygulamayı doğrulamadı" uyarısında **Devam**'a basabilirsiniz; uygulama sizin kendi projenizdir.)
+
+Jarvis e-postaları okuyabilir ve taslak hazırlayabilir ama **asla kendisi göndermez**; taslakları Gmail'den siz gönderirsiniz.
 
 ## Yeni yetenek eklemek
 `lib/tools/` altına bir araç dosyası yazın ve `lib/tools/index.ts` listesine ekleyin.
